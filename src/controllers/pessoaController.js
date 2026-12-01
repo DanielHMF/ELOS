@@ -99,8 +99,6 @@ function deletar(req, res) {
     if (idPessoa == undefined) {
         res.status(400).send('O id da pessoa está undefined!');
     } else {
-        // primeiro as avaliações: a tabela avaliacao tem FK para pessoa,
-        // então o MySQL não deixa apagar a pessoa enquanto ela tiver avaliações
         pessoaModel.deletarAvaliacao(idPessoa).then(function () {
 
             pessoaModel.deletarPessoa(idPessoa).then(function (resultado) {

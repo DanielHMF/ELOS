@@ -107,10 +107,8 @@
                             <div class="anel anel_meio"></div>
                             <div class="anel anel_perto"></div>
                             <div class="mapa_voce">Você</div>
-                            <!-- as pessoas entram aqui pelo JavaScript -->
                         </div>
                         <ul class="legenda">
-                            <!-- mesmas cores dos anéis do mapa (anel_perto, anel_meio, anel_distante) -->
                             <li><span class="legenda_cor fundo_capri_claro"></span>Perto: 80 ou mais</li>
                             <li><span class="legenda_cor fundo_ceu"></span>Médio: 50 a 79</li>
                             <li><span class="legenda_cor fundo_gelo"></span>Longe: abaixo de 50</li>
@@ -160,10 +158,8 @@
         </main>
     </div>
 
-    <!-- MODAL DE DETALHES: o mesmo da tela Pessoas, aberto ao clicar numa pessoa do mapa ou da lista -->
     <div class="modal" id="div_modal_detalhes" onmousedown="fecharFora(event, div_modal_detalhes)">
         <div class="modal_caixa">
-            <!-- foto grande em cima e nome embaixo, tudo centralizado -->
             <div class="detalhes_topo">
                 <div id="detalhes_foto"></div>
                 <h2 id="detalhes_nome"></h2>
@@ -176,7 +172,6 @@
                 <canvas id="grafico_pessoa"></canvas>
             </div>
 
-            <!-- na dashboard não tem reavaliar/editar/excluir: isso fica na tela Pessoas -->
             <div class="modal_botoes">
                 <button class="botao_secundario" onclick="fecharModal(div_modal_detalhes)">Fechar</button>
                 <a class="botao_primario" href="pessoas.html">Ir para Pessoas</a>
@@ -189,14 +184,9 @@
 <script>
     let idUsuario = sessionStorage.ID_USUARIO
 
-    // guarda as pessoas que vieram do /dash/mapa (preenchida em montarMapa)
-    // o modal de detalhes pega a pessoa daqui
     let listaPessoas = []
 
-    // guarda o gráfico radar do modal para poder destruí-lo antes de criar outro
     let graficoPessoa = null
-
-    // ===== MODAL =====
 
     function abrirModal(modal) {
         modal.style.display = 'flex'
@@ -206,17 +196,12 @@
         modal.style.display = 'none'
     }
 
-    // Chamada ao apertar o mouse no fundo escuro de qualquer modal (onmousedown no HTML)
-    // event.target = onde o mouse foi apertado: se foi no próprio fundo (e não dentro da caixa), fecha
-    // (é onmousedown e não onclick para não fechar quando alguém seleciona um texto e solta o mouse fora)
     function fecharFora(evento, modal) {
         if (evento.target == modal) {
             fecharModal(modal)
         }
     }
 
-    // Chamada ao clicar numa pessoa do mapa: recebe a POSIÇÃO dela no vetor listaPessoas
-    // (mesma lógica do abrirDetalhes da tela Pessoas)
     function abrirDetalhes(i) {
         let pessoa = listaPessoas[i]
         let grupo = pessoa.grupo
@@ -235,15 +220,12 @@
             detalhes_descricao.innerHTML = pessoa.descricao
         }
 
-        // 1º abre o modal: com display none o canvas tem tamanho 0 e o gráfico não aparece
         abrirModal(div_modal_detalhes)
 
-        // 2º destrói o gráfico da pessoa anterior (o Chart.js não deixa criar 2 no mesmo canvas)
         if (graficoPessoa != null) {
             graficoPessoa.destroy()
         }
 
-        // 3º cria o radar com os 3 pilares
         graficoPessoa = new Chart(grafico_pessoa, {
             type: 'radar',
             data: {
@@ -251,9 +233,9 @@
                 datasets: [{
                     label: pessoa.nome,
                     data: [pessoa.convivencia, pessoa.confianca, pessoa.apoio],
-                    backgroundColor: 'rgba(0, 191, 255, 0.2)',   // capri transparente
-                    borderColor: '#00BFFF',                       // capri
-                    pointBackgroundColor: '#0B2E4F'               // azul-noite
+                    backgroundColor: 'rgba(0, 191, 255, 0.2)', 
+                    borderColor: '#00BFFF',
+                    pointBackgroundColor: '#0B2E4F'
                 }]
             },
             options: {
@@ -264,8 +246,6 @@
         })
     }
 
-    // Chamada ao clicar numa pessoa de "Quem merece uma mensagem"
-    // essa lista vem de outra rota (/dash/fracos), então procura a pessoa pelo id no vetor listaPessoas
     function abrirDetalhesPorId(idPessoa) {
         for (let i = 0; i < listaPessoas.length; i++) {
             if (listaPessoas[i].id == idPessoa) {
@@ -274,11 +254,6 @@
         }
     }
 
-    // ===== FOTO OU INICIAL =====
-
-    // Chamada pelo mapa, pela lista e pelo modal: com link de foto devolve uma <img>,
-    // sem foto (null ou vazio) devolve a bolinha com a inicial (todas na mesma cor)
-    // classeExtra: '' no mapa e na lista, 'bolinha_grande' no modal
     function montarAvatar(pessoa, classeExtra) {
         let avatar = ''
 
@@ -291,9 +266,10 @@
         return avatar
     }
 
-    // ===== KPIs =====
 
-    // GET /dash/kpis/:idUsuario → dashController.buscarKpis
+
+    // ======================================================== KPIs ================================================================
+
     function buscarKpis() {
         fetch(`/dash/kpis/${idUsuario}`).then(function (resposta) {
             if (resposta.ok) {
@@ -315,7 +291,6 @@
         })
     }
 
-    // GET /dash/mais-perto/:idUsuario → dashController.buscarMaisPerto
     function buscarMaisPerto() {
         fetch(`/dash/mais-perto/${idUsuario}`).then(function (resposta) {
             if (resposta.ok) {
@@ -336,7 +311,6 @@
         })
     }
 
-    // GET /dash/atencao/:idUsuario → dashController.buscarAtencao
     function buscarAtencao() {
         fetch(`/dash/atencao/${idUsuario}`).then(function (resposta) {
             if (resposta.ok) {
@@ -353,9 +327,9 @@
         })
     }
 
-    // ===== MAPA DE PROXIMIDADE =====
 
-    // GET /dash/mapa/:idUsuario → dashController.buscarMapa (pessoas na ordem de cadastro)
+    // ========================================== MAPA DE PROXIMIDADE =====================================
+
     function montarMapa() {
         fetch(`/dash/mapa/${idUsuario}`).then(function (resposta) {
             // 204 = nenhuma pessoa: o mapa fica só com o "Você"
@@ -367,24 +341,20 @@
                     for (let i = 0; i < total; i++) {
                         let pessoa = pessoas[i]
 
-                        // DISTÂNCIA: força 100 fica a 16% do centro (fora do círculo "Você"); força 0 fica a 46% (borda do anel de fora)
                         let raio = 16 + (100 - pessoa.forca) * 0.30
 
-                        // ÂNGULO: divide a volta inteira (2π) igualmente entre as pessoas
                         let angulo = i * (2 * Math.PI / total)
 
-                        // POSIÇÃO: centro (50%) + raio na direção do ângulo
                         let x = 50 + raio * Math.cos(angulo)
                         let y = 50 + raio * Math.sin(angulo)
 
                         let grupo_null = pessoa.grupo
 
-                        // a view usa LEFT JOIN: sem grupo, vem null
                         if (pessoa.grupo == null || pessoa.grupo == '') {
                             grupo_null = 'Sem grupo'
                         }
 
-                        div_mapa.innerHTML += `
+                        div_mapa.innerHTML += `JOIN
                             <div class="mapa_pessoa" style="left: ${x}%; top: ${y}%;" onclick="abrirDetalhes(${i})">
                                 ${montarAvatar(pessoa, '')}
                                 <span>${pessoa.nome}</span>
@@ -399,9 +369,6 @@
         })
     }
 
-    // ===== GRÁFICO DOS 3 PILARES =====
-
-    // GET /dash/pilares/:idUsuario → dashController.buscarPilares
     function buscarPilares() {
         fetch(`/dash/pilares/${idUsuario}`).then(function (resposta) {
             if (resposta.ok) {
@@ -410,7 +377,6 @@
                     let confianca = resultado[0].confianca
                     let apoio = resultado[0].apoio
 
-                    // sem pessoas, as médias vêm null
                     if (convivencia == null) {
                         div_destaque_pilares.innerHTML = 'Cadastre pessoas para ver os pilares.'
                     } else {
@@ -421,9 +387,9 @@
                                 datasets: [{
                                     label: 'Média',
                                     data: [convivencia, confianca, apoio],
-                                    backgroundColor: 'rgba(0, 191, 255, 0.2)',   // capri transparente
-                                    borderColor: '#00BFFF',                       // capri
-                                    pointBackgroundColor: '#0B2E4F'               // azul-noite
+                                    backgroundColor: 'rgba(0, 191, 255, 0.2)',
+                                    borderColor: '#00BFFF',                       
+                                    pointBackgroundColor: '#0B2E4F'               
                                 }]
                             },
                             options: {
@@ -446,14 +412,12 @@
         })
     }
 
-    // Chamada por buscarPilares(): compara os 3 valores e escreve o mais forte e o mais fraco
     function mostrarDestaque(convivencia, confianca, apoio) {
         let nomes = ['Convivência', 'Confiança', 'Apoio']
         let valores = [convivencia, confianca, apoio]
         let maior = 0
         let menor = 0
 
-        // guarda a POSIÇÃO do maior e do menor valor no vetor
         for (let i = 1; i < valores.length; i++) {
             if (valores[i] > valores[maior]) {
                 maior = i
@@ -469,9 +433,8 @@
         `
     }
 
-    // ===== QUEM MERECE UMA MENSAGEM =====
+    // ============================================ QUEM MERECE UMA MENSAGEM =========================================
 
-    // GET /dash/fracos/:idUsuario → dashController.buscarFracos
     function buscarFracos() {
         fetch(`/dash/fracos/${idUsuario}`).then(function (resposta) {
             if (resposta.ok) {
@@ -511,14 +474,12 @@
         })
     }
 
-    // ===== GRÁFICO DE FORÇA POR GRUPO =====
+    // ==================================================== GRÁFICO DE FORÇA POR GRUPO =========================================
 
-    // GET /dash/grupos/:idUsuario → dashController.buscarGrupos
     function buscarGrupos() {
         fetch(`/dash/grupos/${idUsuario}`).then(function (resposta) {
             if (resposta.ok) {
                 resposta.json().then(function (resultado) {
-                    // o Chart.js recebe vetores separados: um de nomes e um de valores
                     let nomes = []
                     let medias = []
 
@@ -540,7 +501,7 @@
                             datasets: [{
                                 label: 'Força média',
                                 data: medias,
-                                backgroundColor: '#E8ECFF',     // anil claro (mesma cor das bolinhas)
+                                backgroundColor: '#E8ECFF',   
                                 borderColor: '#0B2E4F',
                                 borderWidth: 2,
                                 borderRadius: 8
@@ -568,13 +529,14 @@
     // if (idUsuario == undefined) {
     //     window.location.href = 'login.html'
     // } else {
-        span_nome_usuario.innerHTML = sessionStorage.NOME_USUARIO
-        buscarKpis()
-        buscarMaisPerto()
-        buscarAtencao()
-        montarMapa()
-        buscarPilares()
-        buscarFracos()
-        buscarGrupos()
-    // }
+        // }
+        
+    span_nome_usuario.innerHTML = sessionStorage.NOME_USUARIO
+    buscarKpis()
+    buscarMaisPerto()
+    buscarAtencao()
+    montarMapa()
+    buscarPilares()
+    buscarFracos()
+    buscarGrupos()
 </script>

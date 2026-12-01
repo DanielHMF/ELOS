@@ -2,8 +2,6 @@ let ambiente_processo = 'producao';
 // let ambiente_processo = 'desenvolvimento';
 
 let caminho_env = ambiente_processo === 'producao' ? '.env' : '.env.dev';
-// Acima, temos o uso do operador ternário para definir o caminho do arquivo .env
-// A sintaxe do operador ternário é: condição ? valor_se_verdadeiro : valor_se_falso
 
 require("dotenv").config({ path: caminho_env });
 
@@ -36,10 +34,10 @@ app.listen(PORTA_APP, function () {
             ######   ##        #####     ###### 
             ##       ##       ##   ##   ##    ##
             ##       ##       ##   ##   ##         
-     #####  ####     ##       ##   ##    ######   #####      
-            ##       ##       ##   ##         ##    
-            ##       ##       ##   ##   ##    ##      
-            ######   ######    #####     ######                      
+     #####  ####     ##       ##   ##    ######   #####
+            ##       ##       ##   ##         ## 
+            ##       ##       ##   ##   ##    ## 
+            ######   ######    #####     ######       
     \n                                                                                                 
     Servidor do seu site já está rodando: http://${HOST_APP}:${PORTA_APP}
     \n

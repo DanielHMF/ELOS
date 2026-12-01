@@ -56,37 +56,6 @@
                 </div>
                 <div class="grade_pessoas" id="div_cards">
 
-                    <!-- CARD DE EXEMPLO: no passo ⑦ ele vira template dentro de um for -->
-                    <!-- <div class="card card_pessoa">
-                        <div class="card_pessoa_topo">
-                            <div class="bolinha fundo_anil">A</div>
-                            <div>
-                                <h3>Ana</h3>
-                                <p>Mãe</p>
-                            </div>
-                        </div>
-
-                        <span class="etiqueta fundo_anil">Família</span>
-
-                        <div>
-                            <div class="card_pessoa_forca">
-                                <span>Força do elo</span>
-                                <b>97</b>
-                            </div>
-                            <div class="barra">
-                                <div style="width: 97%; background-color: #7FDFFF;"></div>
-                            </div>
-                        </div>
-
-                        <div class="card_pessoa_pilares">
-                            <div><b>95</b><span>Convivência</span></div>
-                            <div><b>98</b><span>Confiança</span></div>
-                            <div><b>97</b><span>Apoio</span></div>
-                        </div>
-
-                        <button class="botao_secundario botao_largo" onclick="abrirReavaliacao(1, 'Ana')">Reavaliar</button>
-                    </div> -->
-
                 </div>
 
                 <div class="card vazio" id="div_vazio">
@@ -117,7 +86,6 @@
                 <div class="campo">
                     <label for="grupo_select">Grupo</label>
                     <select id="grupo_select">
-                        <!-- as opções vêm do GET /grupos/listar -->
                     </select>
                 </div>
             </div>
@@ -229,10 +197,8 @@
         </div>
     </div>
 
-    <!-- MODAL DE DETALHES: aberto ao clicar no topo de um card -->
     <div class="modal" id="div_modal_detalhes" onmousedown="fecharFora(event, div_modal_detalhes)">
         <div class="modal_caixa">
-            <!-- foto grande em cima e nome embaixo, tudo centralizado -->
             <div class="detalhes_topo">
                 <div id="detalhes_foto"></div>
                 <h2 id="detalhes_nome"></h2>
@@ -254,7 +220,6 @@
         </div>
     </div>
 
-    <!-- MODAL DE EDIÇÃO: só os dados da pessoa (as notas mudam pelo Reavaliar) -->
     <div class="modal" id="div_modal_editar" onmousedown="fecharFora(event, div_modal_editar)">
         <div class="modal_caixa">
             <h2>Editar pessoa</h2>
@@ -273,7 +238,6 @@
                 <div class="campo">
                     <label for="grupo_editar_select">Grupo</label>
                     <select id="grupo_editar_select">
-                        <!-- as opções vêm do GET /grupos/listar (mesma função do cadastro) -->
                     </select>
                 </div>
             </div>
@@ -298,7 +262,6 @@
         </div>
     </div>
 
-    <!-- MODAL DE CONFIRMAÇÃO DE EXCLUSÃO -->
     <div class="modal" id="div_modal_excluir" onmousedown="fecharFora(event, div_modal_excluir)">
         <div class="modal_caixa">
             <h2>Excluir <span id="excluir_nome"></span>?</h2>
@@ -315,47 +278,34 @@
 </html>
 
 <script>
-    // guarda o id da pessoa que está sendo reavaliada (preenchida em abrirReavaliacao)
     let idPessoaReavaliar = 0
 
-    // guarda as pessoas que vieram do banco (preenchida em listarPessoas)
-    // os botões dos cards passam só a POSIÇÃO (i) e a função pega a pessoa aqui
     let listaPessoas = []
 
-    // posição da pessoa aberta no modal de detalhes (preenchida em abrirDetalhes)
     let posicaoDetalhes = 0
 
-    // id da pessoa que está sendo editada / excluída
     let idPessoaEditar = 0
     let idPessoaExcluir = 0
 
-    // guarda o gráfico radar do modal de detalhes para poder destruí-lo antes de criar outro
     let graficoPessoa = null
 
-    // ===== MODAIS =====
+    // ======================================== MODAIS =====================================================
 
-    // Chamada pelos botões "Cadastrar pessoa", "Novo grupo" e por abrirReavaliacao()
-    // recebe a própria div do modal (ex.: div_modal_cadastro)
     function abrirModal(modal) {
         modal.style.display = 'flex'
     }
 
-    // Chamada pelos botões "Cancelar" e depois de salvar com sucesso
     function fecharModal(modal) {
         modal.style.display = 'none'
         limparCampos()
     }
 
-    // Chamada ao apertar o mouse no fundo escuro de qualquer modal (onmousedown no HTML)
-    // event.target = onde o mouse foi apertado: se foi no próprio fundo (e não dentro da caixa), fecha
-    // (é onmousedown e não onclick para não fechar quando alguém seleciona um texto e solta o mouse fora)
     function fecharFora(evento, modal) {
         if (evento.target == modal) {
             fecharModal(modal)
         }
     }
 
-    // Chamada por fecharModal(): deixa os 3 modais limpos para a próxima vez
     function limparCampos() {
         nome_input.value = ''
         vinculo_input.value = ''
@@ -387,11 +337,6 @@
         editar_erro.innerHTML = ''
     }
 
-    // ===== FOTO OU INICIAL =====
-
-    // Chamada pelos cards e pelo modal de detalhes: devolve o HTML do "avatar" da pessoa
-    // com link de foto → <img>; sem foto (null ou vazio) → bolinha com a inicial (todas na mesma cor)
-    // classeExtra: '' no card, 'bolinha_grande' no modal de detalhes
     function montarAvatar(pessoa, classeExtra) {
         let avatar = ''
 
@@ -404,17 +349,14 @@
         return avatar
     }
 
-    // ===== LISTAR PESSOAS (cards) =====
+    // ================================================= LISTAR PESSOAS (cards) ===================================================
 
-    // GET /pessoas/listar/:idUsuario → pessoaController.listar
-    // Chamada no carregamento, depois de cadastrar e depois de reavaliar
     function listarPessoas() {
         let idUsuario = sessionStorage.ID_USUARIO
 
         fetch(`/pessoas/listar/${idUsuario}`).then(function (resposta) {
 
             if (resposta.status == 204) {
-                // 204 = nenhuma pessoa: não tem JSON para ler
                 listaPessoas = []
                 div_cards.style.display = 'none'
                 div_vazio.style.display = 'flex'
@@ -430,12 +372,9 @@
                     for (let i = 0; i < pessoas.length; i++) {
                         let pessoa = pessoas[i]
                         let grupo = pessoa.grupo
-
-                        // a view usa LEFT JOIN: a pessoa pode estar sem grupo
                         if (grupo == null) {
                             grupo = 'Sem grupo'
                         }
-
 
                         div_cards.innerHTML += `
                             <div class="card card_pessoa">
@@ -485,15 +424,11 @@
         })
     }
 
-    // ===== GRUPOS (select do modal de cadastro) =====
-
-    // GET /grupos/listar/:idUsuario → grupoController.listar
-    // Chamada no carregamento e depois de criar um grupo
+    // =================================================== GRUPOS (select do modal de cadastro) ========================================
     function listarGrupos() {
         fetch(`/grupos/listar/${sessionStorage.ID_USUARIO}`).then(function (resposta) {
             if (resposta.ok) {
                 resposta.json().then(function (grupos) {
-                    // primeira opção vazia obriga o usuário a escolher
                     grupo_select.innerHTML = '<option value="">Selecione</option>'
                     grupo_editar_select.innerHTML = '<option value="">Selecione</option>'
 
@@ -512,10 +447,7 @@
         })
     }
 
-    // ===== CADASTRAR PESSOA =====
-
-    // POST /pessoas/cadastrar → pessoaController.cadastrar
-    // Chamada pelo botão "Salvar" do modal de cadastro
+    // =========================================================== CADASTRAR PESSOA =================================================
     function cadastrarPessoa() {
         let nome = nome_input.value.trim()
         let vinculo = vinculo_input.value.trim()
@@ -533,7 +465,6 @@
         } else if (idGrupo == '') {
             cadastro_erro.innerHTML = 'Escolha um grupo!'
         } else if (foto.length > 500) {
-            // a coluna foto no banco é VARCHAR(500)
             cadastro_erro.innerHTML = 'O link da foto é grande demais (máximo 500 caracteres)!'
         } else {
             fetch('/pessoas/cadastrar', {
@@ -568,10 +499,8 @@
         }
     }
 
-    // ===== CRIAR GRUPO =====
+    // ================================================== CRIAR GRUPO ============================
 
-    // POST /grupos/cadastrar → grupoController.cadastrar
-    // Chamada pelo botão "Criar grupo" do modal de grupo
     function cadastrarGrupo() {
         let nome = grupo_nome_input.value.trim()
 
@@ -605,17 +534,13 @@
         }
     }
 
-    // ===== REAVALIAR =====
+    // ================================================= REAVALIAR ===================================
 
-    // Chamada pelo botão "Reavaliar" de cada card e do modal de detalhes
-    // recebe a POSIÇÃO da pessoa no vetor listaPessoas
     function abrirReavaliacao(i) {
         let pessoa = listaPessoas[i]
 
         idPessoaReavaliar = pessoa.id
         reavaliar_nome.innerHTML = pessoa.nome
-
-        // os sliders já começam com as notas atuais da pessoa
         nova_convivencia_input.value = pessoa.convivencia
         nova_confianca_input.value = pessoa.confianca
         novo_apoio_input.value = pessoa.apoio
@@ -625,9 +550,7 @@
 
         abrirModal(div_modal_reavaliar)
     }
-
-    // POST /pessoas/avaliar/:idPessoa → pessoaController.avaliar
-    // Chamada pelo botão "Salvar avaliação" do modal de reavaliação
+ão
     function reavaliarPessoa() {
         fetch(`/pessoas/avaliar/${idPessoaReavaliar}`, {
             method: 'POST',
@@ -653,26 +576,22 @@
         })
     }
 
-    // ===== EDITAR =====
+    // =========================================================== EDITAR ======================================
 
-    // Chamada pelo botão "Editar" de cada card e do modal de detalhes
-    // preenche o modal com os dados atuais da pessoa antes de abrir
     function abrirEditar(i) {
         let pessoa = listaPessoas[i]
 
         idPessoaEditar = pessoa.id
         nome_editar_input.value = pessoa.nome
         vinculo_editar_input.value = pessoa.vinculo
-        grupo_editar_select.value = pessoa.fk_grupo   // marca a opção com esse id
+        grupo_editar_select.value = pessoa.fk_grupo  
 
-        // a descrição é opcional: no banco pode estar null
         if (pessoa.descricao == null) {
             descricao_editar_input.value = ''
         } else {
             descricao_editar_input.value = pessoa.descricao
         }
 
-        // a foto também é opcional: sem esse if, o campo mostraria a palavra "null"
         if (pessoa.foto == null) {
             foto_editar_input.value = ''
         } else {
@@ -682,8 +601,6 @@
         abrirModal(div_modal_editar)
     }
 
-    // PUT /pessoas/editar/:idPessoa → pessoaController.editar
-    // Chamada pelo botão "Salvar alterações" do modal de edição
     function editarPessoa() {
         let nome = nome_editar_input.value.trim()
         let vinculo = vinculo_editar_input.value.trim()
@@ -728,10 +645,8 @@
         }
     }
 
-    // ===== EXCLUIR =====
+    // ================================================== EXCLUIR =======================================================
 
-    // Chamada pelo botão "Excluir" de cada card e do modal de detalhes
-    // só abre a confirmação; quem apaga de verdade é excluirPessoa()
     function abrirExcluir(i) {
         let pessoa = listaPessoas[i]
 
@@ -740,8 +655,6 @@
         abrirModal(div_modal_excluir)
     }
 
-    // DELETE /pessoas/deletar/:idPessoa → pessoaController.deletar
-    // Chamada pelo botão "Excluir" do modal de confirmação
     function excluirPessoa() {
         fetch(`/pessoas/deletar/${idPessoaExcluir}`, {
             method: 'DELETE'
@@ -759,9 +672,8 @@
         })
     }
 
-    // ===== DETALHES (modal com gráfico radar) =====
+    // =================================================== Modal com gráfico radar ============================
 
-    // Chamada ao clicar no topo de um card (nome e bolinha)
     function abrirDetalhes(i) {
         let pessoa = listaPessoas[i]
         let grupo = pessoa.grupo
@@ -772,7 +684,6 @@
             grupo = 'Sem grupo'
         }
 
-        // foto (se tiver link) ou bolinha grande com a inicial
         detalhes_foto.innerHTML = montarAvatar(pessoa, 'bolinha_grande')
 
         detalhes_nome.innerHTML = pessoa.nome
@@ -784,15 +695,12 @@
             detalhes_descricao.innerHTML = pessoa.descricao
         }
 
-        // 1º abre o modal: com display none o canvas tem tamanho 0 e o gráfico não aparece
         abrirModal(div_modal_detalhes)
 
-        // 2º destrói o gráfico da pessoa anterior (o Chart.js não deixa criar 2 no mesmo canvas)
         if (graficoPessoa != null) {
             graficoPessoa.destroy()
         }
 
-        // 3º cria o radar com os 3 pilares (mesma configuração do radar da dashboard)
         graficoPessoa = new Chart(grafico_pessoa, {
             type: 'radar',
             data: {
@@ -800,9 +708,9 @@
                 datasets: [{
                     label: pessoa.nome,
                     data: [pessoa.convivencia, pessoa.confianca, pessoa.apoio],
-                    backgroundColor: 'rgba(0, 191, 255, 0.2)',   // capri transparente
-                    borderColor: '#00BFFF',                       // capri
-                    pointBackgroundColor: '#0B2E4F'               // azul-noite
+                    backgroundColor: 'rgba(0, 191, 255, 0.2)',   
+                    borderColor: '#00BFFF',                    
+                    pointBackgroundColor: '#0B2E4F'             
                 }]
             },
             options: {
@@ -813,8 +721,6 @@
         })
     }
 
-    // Botões do modal de detalhes: fecham o detalhes e abrem o modal certo
-    // usando a posição guardada em abrirDetalhes()
     function detalhesReavaliar() {
         fecharModal(div_modal_detalhes)
         abrirReavaliacao(posicaoDetalhes)
@@ -830,8 +736,8 @@
         abrirExcluir(posicaoDetalhes)
     }
 
-    // ===== CARREGAMENTO DA PÁGINA =====
-    // sem login, volta para a tela de login; com login, carrega os dados
+    // ============================================================= CARREGAMENTO DA PÁGINA =========================================
+    
     if (sessionStorage.ID_USUARIO == undefined) {
         window.location.href = 'login.html'
     } else {

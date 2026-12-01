@@ -86,8 +86,6 @@ function buscarGrupos(idUsuario) {
     return database.executar(instrucaoSql);
 }
 
-// Pessoas do mapa de proximidade, na ordem em que foram cadastradas (id crescente)
-// (o listar de pessoas ordena pela força; aqui não, para o mapa não virar uma espiral)
 function buscarMapa(idUsuario) {
     let instrucaoSql = `
         SELECT id, nome, vinculo, grupo, convivencia, confianca, apoio, forca, descricao, foto

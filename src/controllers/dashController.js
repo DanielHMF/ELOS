@@ -110,7 +110,6 @@ function buscarMapa(req, res) {
     } else {
         dashModel.buscarMapa(idUsuario)
             .then(function (resultado) {
-                // sem pessoas: 204 (sem conteúdo), igual ao listar de pessoas
                 if (resultado.length > 0) {
                     res.status(200).json(resultado);
                 } else {
@@ -132,4 +131,4 @@ module.exports = {
     buscarFracos,
     buscarPilares,
     buscarGrupos
-};
+};
