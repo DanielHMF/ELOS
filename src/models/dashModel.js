@@ -47,7 +47,7 @@ function buscarFracos(idUsuario) {
         FROM vw_elos
         WHERE fk_usuario = ${idUsuario}
         ORDER BY forca ASC
-        LIMIT 3;
+        LIMIT 4;
     `;
 
     console.log('Executando a instrução SQL: \n' + instrucaoSql);
@@ -109,4 +109,4 @@ module.exports = {
     buscarFracos,
     buscarPilares,
     buscarGrupos
-}
+}
